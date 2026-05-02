@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Espaços Diversificados de Aprendizagem</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1623;
+    --card: #16202e;
+    --border: #1e2d40;
+    --orange: #f97316;
+    --cyan: #06b6d4;
+    --blue: #3b82f6;
+    --pink: #ec4899;
+    --green: #84cc16;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; min-height: 100vh; }
+
+  /* HEADER */
+  .header { background: #111827; border-top: 4px solid var(--orange); padding: 20px 32px; display: flex; align-items: center; gap: 20px; }
+  .logo-box { width: 64px; height: 64px; border: 3px solid var(--orange); border-radius: 50%; background: #fff; flex-shrink: 0; }
+  .header h1 { font-family: 'Syne', sans-serif; font-size: 1.7rem; font-weight: 800; color: #fff; }
+  .header p { color: var(--orange); font-style: italic; font-size: 0.95rem; margin-top: 2px; }
+
+  /* STEP TABS */
+  .tabs { display: flex; gap: 0; border-bottom: 2px solid var(--border); background: #111827; overflow-x: auto; }
+  .tab { padding: 14px 20px; cursor: pointer; font-family: 'Syne', sans-serif; font-size: 0.78rem; font-weight: 700; color: var(--muted); border-bottom: 3px solid transparent; transition: all .2s; white-space: nowrap; }
+  .tab.active { color: #fff; }
+  .tab[data-step="1"].active { border-color: var(--orange); color: var(--orange); }
+  .tab[data-step="2"].active { border-color: var(--cyan); color: var(--cyan); }
+  .tab[data-step="3"].active { border-color: var(--blue); color: var(--blue); }
+  .tab[data-step="4"].active { border-color: var(--pink); color: var(--pink); }
+  .tab[data-step="5"].active { border-color: var(--green); color: var(--green); }
+
+  /* CONTENT */
+  .content { max-width: 860px; margin: 0 auto; padding: 32px 20px 60px; }
+  .step-panel { display: none; animation: fadeIn .3s ease; }
+  .step-panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .step-header { display: flex; align-items: center; gap: 16px; margin-bottom: 8px; }
+  .step-num { width: 44px; height: 44px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1rem; color: #fff; flex-shrink: 0; }
+  .s1 .step-num { background: var(--orange); }
+  .s2 .step-num { background: var(--cyan); }
+  .s3 .step-num { background: var(--blue); }
+  .s4 .step-num { background: var(--pink); }
+  .s5 .step-num { background: var(--green); }
+  .step-title { font-family: 'Syne', sans-serif; font-size: 1.3rem; font-weight: 800; }
+  .s1 .step-title { color: var(--orange); }
+  .s2 .step-title { color: var(--cyan); }
+  .s3 .step-title { color: var(--blue); }
+  .s4 .step-title { color: var(--pink); }
+  .s5 .step-title { color: var(--green); }
+  .step-desc { color: var(--muted); font-size: 0.9rem; margin-bottom: 28px; padding-left: 60px; }
+
+  /* INPUTS */
+  label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+  input[type="text"], textarea, select {
+    width: 100%; background: var(--card); border: 1.5px solid var(--border); border-radius: 8px;
+    color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 0.93rem; padding: 10px 14px;
+    outline: none; transition: border .2s;
+  }
+  input[type="text"]:focus, textarea:focus { border-color: var(--cyan); }
+  textarea { resize: vertical; min-height: 70px; }
+  .field { margin-bottom: 18px; }
+
+  /* CARDS */
+  .card { background: var(--card); border: 1.5px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+  .card-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.95rem; color: var(--text); margin-bottom: 14px; }
+
+  /* BUTTONS */
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 22px; border-radius: 8px; border: none; cursor: pointer; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.85rem; transition: all .15s; }
+  .btn-orange { background: var(--orange); color: #fff; }
+  .btn-cyan { background: var(--cyan); color: #0f1623; }
+  .btn-blue { background: var(--blue); color: #fff; }
+  .btn-pink { background: var(--pink); color: #fff; }
+  .btn-green { background: var(--green); color: #0f1623; }
+  .btn-ghost { background: transparent; color: var(--muted); border: 1.5px solid var(--border); }
+  .btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
+  .btn-row { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+
+  /* HMW cards */
+  .hmw-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+  .hmw-item { display: flex; gap: 10px; align-items: flex-start; }
+  .hmw-num { background: var(--cyan); color: #0f1623; width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-weight: 800; font-size: 0.8rem; flex-shrink: 0; margin-top: 2px; }
+  .hmw-item textarea { min-height: 50px; }
+
+  /* MATRIX */
+  .matrix-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+  .quadrant { border-radius: 10px; padding: 14px; }
+  .q-hi-hi { background: #14532d44; border: 1.5px solid #16a34a; }
+  .q-hi-lo { background: #1e3a5f44; border: 1.5px solid #3b82f6; }
+  .q-lo-hi { background: #431a2a44; border: 1.5px solid #ec4899; }
+  .q-lo-lo { background: #1c1c1c; border: 1.5px dashed var(--border); }
+  .q-label { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.78rem; margin-bottom: 8px; }
+  .q-hi-hi .q-label { color: #4ade80; }
+  .q-hi-lo .q-label { color: #60a5fa; }
+  .q-lo-hi .q-label { color: #f472b6; }
+  .q-lo-lo .q-label { color: var(--muted); }
+  .q-axis { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--muted); margin-bottom: 4px; }
+  .q-items { min-height: 40px; font-size: 0.82rem; color: var(--text); }
+  .q-tag { display: inline-block; background: #ffffff18; padding: 3px 8px; border-radius: 4px; margin: 2px; font-size: 0.78rem; }
+
+  /* SCORE TABLE */
+  .score-table { width: 100%; border-collapse: collapse; }
+  .score-table th { background: #1e2d40; padding: 10px 12px; text-align: left; font-size: 0.78rem; font-family: 'Syne', sans-serif; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  .score-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 0.88rem; vertical-align: middle; }
+  .score-table input[type="number"] { width: 60px; background: #0f1623; border: 1.5px solid var(--border); border-radius: 6px; color: var(--text); padding: 4px 8px; text-align: center; font-size: 0.88rem; }
+  .score-badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-weight: 700; font-family: 'Syne', sans-serif; font-size: 0.8rem; }
+  .rank-1 { background: #f97316; color: #fff; }
+  .rank-2 { background: #fb923c80; color: #fff; }
+  .rank-3 { background: #fb923c40; color: var(--orange); }
+
+  /* PRESENTATION */
+  .present-card { border-radius: 14px; padding: 24px; margin-bottom: 20px; }
+  .present-card.p1 { border: 2px solid var(--orange); background: #f9731610; }
+  .present-card.p2 { border: 2px solid var(--cyan); background: #06b6d410; }
+  .present-card.p3 { border: 2px solid var(--green); background: #84cc1610; }
+  .present-label { font-family: 'Syne', sans-serif; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; }
+  .present-val { font-size: 0.95rem; color: var(--text); line-height: 1.5; }
+  .present-score { font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 800; }
+
+  /* NAV */
+  .nav-footer { display: flex; justify-content: space-between; margin-top: 32px; }
+  .progress-bar { height: 3px; background: var(--border); border-radius: 2px; margin-bottom: 24px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 2px; transition: width .4s ease; }
+  .s1 .progress-fill { background: var(--orange); }
+  .s2 .progress-fill { background: var(--cyan); }
+  .s3 .progress-fill { background: var(--blue); }
+  .s4 .progress-fill { background: var(--pink); }
+  .s5 .progress-fill { background: var(--green); }
+
+  .badge { display: inline-flex; align-items: center; gap: 5px; background: #ffffff10; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; color: var(--muted); margin-bottom: 20px; }
+
+  @media(max-width:600px) {
+    .matrix-grid { grid-template-columns: 1fr; }
+    .header h1 { font-size: 1.2rem; }
+    .tabs .tab { padding: 12px 14px; font-size: 0.72rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo-box"></div>
+  <div>
+    <h1>Espaços Diversificados de Aprendizagem</h1>
+    <p>Atividade Prática — Ideação e Priorização</p>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" data-step="1" onclick="goStep(1)">01 · Escolha o Problema</div>
+  <div class="tab" data-step="2" onclick="goStep(2)">02 · Gere Hipóteses HMW</div>
+  <div class="tab" data-step="3" onclick="goStep(3)">03 · Matriz Value × Feasibility</div>
+  <div class="tab" data-step="4" onclick="goStep(4)">04 · ICE Score</div>
+  <div class="tab" data-step="5" onclick="goStep(5)">05 · Apresentação</div>
+</div>
+
+<div class="content">
+
+  <!-- STEP 1 -->
+  <div class="step-panel s1 active" id="panel-1">
+    <div class="progress-bar"><div class="progress-fill" style="width:20%"></div></div>
+    <div class="step-header">
+      <div class="step-num">01</div>
+      <div class="step-title">Escolha um Problema</div>
+    </div>
+    <p class="step-desc">Em grupos de 3-4, selecionem um processo manual recorrente no cotidiano da escola ou empresa simulada.</p>
+
+    <div class="card">
+      <div class="field">
+        <label>Nome do Grupo / Empresa Simulada</label>
+        <input type="text" id="grupo" placeholder="Ex: Grupo Alpha — Escola Beta">
+      </div>
+      <div class="field">
+        <label>Contexto escolhido</label>
+        <select id="contexto">
+          <option value="">Selecione...</option>
+          <option>Escola / Instituição de Ensino</option>
+          <option>Empresa de Varejo</option>
+          <option>Startup de Tecnologia</option>
+          <option>Escritório Administrativo</option>
+          <option>Outro</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Descrição do Processo Manual Escolhido</label>
+        <textarea id="problema" placeholder="Descreva o processo: o que é feito, quem faz, com que frequência e qual o problema atual..."></textarea>
+      </div>
+      <div class="field">
+        <label>Por que este problema é recorrente?</label>
+        <textarea id="recorrencia" placeholder="Ex: Ocorre toda semana, afeta X pessoas, gera atrasos de Y horas..."></textarea>
+      </div>
+    </div>
+    <div class="nav-footer">
+      <span></span>
+      <button class="btn btn-orange" onclick="goStep(2)">Próximo: Hipóteses →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="step-panel s2" id="panel-2">
+    <div class="progress-bar"><div class="progress-fill" style="width:40%"></div></div>
+    <div class="step-header">
+      <div class="step-num">02</div>
+      <div class="step-title">Gere 5 Hipóteses (HMW)</div>
+    </div>
+    <p class="step-desc">Usando a técnica "Como Poderíamos…?" (HMW — How Might We), formulem pelo menos 5 hipóteses no modelo estruturado.</p>
+
+    <div class="badge">💡 Modelo: "Como poderíamos [ação] para [público] de forma que [resultado desejado]?"</div>
+
+    <div class="hmw-list" id="hmw-list">
+      <!-- gerado por JS -->
+    </div>
+    <button class="btn btn-ghost" onclick="addHMW()">+ Adicionar hipótese</button>
+
+    <div class="nav-footer">
+      <button class="btn btn-ghost" onclick="goStep(1)">← Voltar</button>
+      <button class="btn btn-cyan" onclick="goStep(3)">Próximo: Matriz →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="step-panel s3" id="panel-3">
+    <div class="progress-bar"><div class="progress-fill" style="width:60%"></div></div>
+    <div class="step-header">
+      <div class="step-num">03</div>
+      <div class="step-title">Aplique a Matriz Value × Feasibility</div>
+    </div>
+    <p class="step-desc">Classifiquem cada hipótese nos 4 quadrantes. Atribuam notas de 1-10 para Valor e Viabilidade.</p>
+
+    <div class="card">
+      <div class="card-title">Avalie cada hipótese</div>
+      <table class="score-table">
+        <thead>
+          <tr>
+            <th>Hipótese</th>
+            <th>Valor (1-10)</th>
+            <th>Viabilidade (1-10)</th>
+            <th>Quadrante</th>
+          </tr>
+        </thead>
+        <tbody id="matrix-rows"></tbody>
+      </table>
+    </div>
+
+    <div class="matrix-grid">
+      <div class="quadrant q-hi-hi">
+        <div class="q-axis"><span>VALOR ↑</span><span>VIABILIDADE ↑</span></div>
+        <div class="q-label">⭐ Alto Valor + Alta Viabilidade</div>
+        <div class="q-items" id="q-hh">—</div>
+      </div>
+      <div class="quadrant q-hi-lo">
+        <div class="q-axis"><span>VALOR ↑</span><span>VIABILIDADE ↓</span></div>
+        <div class="q-label">🔬 Alto Valor + Baixa Viabilidade</div>
+        <div class="q-items" id="q-hl">—</div>
+      </div>
+      <div class="quadrant q-lo-hi">
+        <div class="q-axis"><span>VALOR ↓</span><span>VIABILIDADE ↑</span></div>
+        <div class="q-label">🛠 Baixo Valor + Alta Viabilidade</div>
+        <div class="q-items" id="q-lh">—</div>
+      </div>
+      <div class="quadrant q-lo-lo">
+        <div class="q-axis"><span>VALOR ↓</span><span>VIABILIDADE ↓</span></div>
+        <div class="q-label">❌ Baixo Valor + Baixa Viabilidade</div>
+        <div class="q-items" id="q-ll">—</div>
+      </div>
+    </div>
+    <button class="btn btn-blue" onclick="calcMatrix()">🔄 Atualizar Matriz</button>
+
+    <div class="nav-footer">
+      <button class="btn btn-ghost" onclick="goStep(2)">← Voltar</button>
+      <button class="btn btn-blue" onclick="goStep(4)">Próximo: ICE Score →</button>
+    </div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="step-panel s4" id="panel-4">
+    <div class="progress-bar"><div class="progress-fill" style="width:80%"></div></div>
+    <div class="step-header">
+      <div class="step-num">04</div>
+      <div class="step-title">Calcule o ICE Score</div>
+    </div>
+    <p class="step-desc">Para as 3 melhores hipóteses, calculem o ICE Score e definam a ordem de teste.</p>
+
+    <div class="badge">📐 ICE = Impact × Confidence × Ease ÷ 3 — escala de 1 a 10 em cada dimensão</div>
+
+    <div class="card">
+      <table class="score-table">
+        <thead>
+          <tr>
+            <th>Hipótese</th>
+            <th>Impact (1-10)</th>
+            <th>Confidence (1-10)</th>
+            <th>Ease (1-10)</th>
+            <th>ICE Score</th>
+            <th>Ranking</th>
+          </tr>
+        </thead>
+        <tbody id="ice-rows"></tbody>
+      </table>
+      <div class="btn-row">
+        <button class="btn btn-pink" onclick="calcICE()">⚡ Calcular ICE Scores</button>
+      </div>
+    </div>
+
+    <div class="nav-footer">
+      <button class="btn btn-ghost" onclick="goStep(3)">← Voltar</button>
+      <button class="btn btn-pink" onclick="goStep(5)">Próximo: Apresentação →</button>
+    </div>
+  </div>
+
+  <!-- STEP 5 -->
+  <div class="step-panel s5" id="panel-5">
+    <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+    <div class="step-header">
+      <div class="step-num">05</div>
+      <div class="step-title">Apresente ao Time</div>
+    </div>
+    <p class="step-desc">Cada grupo apresenta as hipóteses priorizadas e justifica as decisões com os critérios estudados.</p>
+
+    <div id="presentation-area">
+      <!-- gerado por JS -->
+    </div>
+
+    <div class="card">
+      <div class="card-title">📝 Justificativa da Equipe</div>
+      <div class="field">
+        <label>Por que priorizaram estas hipóteses?</label>
+        <textarea id="justificativa" placeholder="Expliquem os critérios usados, o que o ICE Score revelou e por que a ordem de teste faz sentido..." style="min-height:100px"></textarea>
+      </div>
+      <div class="field">
+        <label>Próximos passos após a priorização</label>
+        <textarea id="proximos" placeholder="Ex: Prototipar a hipótese #1, validar com 5 usuários, definir métricas de sucesso..."></textarea>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-green" onclick="buildPresentation()">🎯 Gerar Resumo da Apresentação</button>
+      <button class="btn btn-ghost" onclick="window.print()">🖨 Imprimir</button>
+    </div>
+    <div id="summary-output"></div>
+
+    <div class="nav-footer">
+      <button class="btn btn-ghost" onclick="goStep(4)">← Voltar</button>
+      <span style="color:var(--green);font-family:'Syne',sans-serif;font-weight:700;">✅ Atividade Completa!</span>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let currentStep = 1;
+const hmwTexts = [];
+
+// Init HMW
+function initHMW() {
+  const list = document.getElementById('hmw-list');
+  list.innerHTML = '';
+  for (let i = 0; i < 5; i++) addHMW(false);
+}
+
+function addHMW(focus=true) {
+  const list = document.getElementById('hmw-list');
+  const idx = list.children.length + 1;
+  const div = document.createElement('div');
+  div.className = 'hmw-item';
+  div.innerHTML = `<div class="hmw-num">${idx}</div><textarea placeholder="Como poderíamos... para... de forma que..." class="hmw-text"></textarea>`;
+  list.appendChild(div);
+  if (focus) div.querySelector('textarea').focus();
+}
+
+function getHMWs() {
+  return Array.from(document.querySelectorAll('.hmw-text')).map(t => t.value.trim()).filter(v => v);
+}
+
+// Matrix
+function buildMatrixRows() {
+  const hmws = getHMWs();
+  const tbody = document.getElementById('matrix-rows');
+  const existing = {};
+  tbody.querySelectorAll('tr').forEach(r => {
+    const lbl = r.dataset.lbl;
+    if (lbl) existing[lbl] = { v: r.querySelector('.val-input').value, f: r.querySelector('.feas-input').value };
+  });
+  tbody.innerHTML = '';
+  hmws.forEach((h, i) => {
+    const ex = existing[h] || {};
+    const tr = document.createElement('tr');
+    tr.dataset.lbl = h;
+    const short = h.length > 55 ? h.slice(0, 55) + '…' : h;
+    tr.innerHTML = `
+      <td style="max-width:260px;font-size:.82rem">${short}</td>
+      <td><input type="number" class="val-input" min="1" max="10" value="${ex.v || ''}" placeholder="1-10" oninput="calcMatrix()"></td>
+      <td><input type="number" class="feas-input" min="1" max="10" value="${ex.f || ''}" placeholder="1-10" oninput="calcMatrix()"></td>
+      <td class="quad-cell">—</td>`;
+    tbody.appendChild(tr);
+  });
+  calcMatrix();
+}
+
+function calcMatrix() {
+  const rows = document.querySelectorAll('#matrix-rows tr');
+  const qhh=[], qhl=[], qlh=[], qll=[];
+  rows.forEach(r => {
+    const v = +r.querySelector('.val-input').value;
+    const f = +r.querySelector('.feas-input').value;
+    const lbl = r.dataset.lbl;
+    const short = lbl.length > 35 ? lbl.slice(0,35)+'…' : lbl;
+    const cell = r.querySelector('.quad-cell');
+    if (!v || !f) { cell.textContent = '—'; return; }
+    if (v >= 6 && f >= 6) { cell.textContent = '⭐ Fazer agora'; qhh.push(short); }
+    else if (v >= 6 && f < 6) { cell.textContent = '🔬 Planejar'; qhl.push(short); }
+    else if (v < 6 && f >= 6) { cell.textContent = '🛠 Considerar'; qlh.push(short); }
+    else { cell.textContent = '❌ Descartar'; qll.push(short); }
+  });
+  const render = (arr, id) => {
+    const el = document.getElementById(id);
+    el.innerHTML = arr.length ? arr.map(s=>`<span class="q-tag">${s}</span>`).join('') : '—';
+  };
+  render(qhh,'q-hh'); render(qhl,'q-hl'); render(qlh,'q-lh'); render(qll,'q-ll');
+}
+
+// ICE
+function buildICERows() {
+  const hmws = getHMWs().slice(0, 5);
+  const tbody = document.getElementById('ice-rows');
+  const existing = {};
+  tbody.querySelectorAll('tr').forEach(r => {
+    const lbl = r.dataset.lbl;
+    if (lbl) existing[lbl] = {
+      im: r.querySelector('.imp').value,
+      co: r.querySelector('.conf').value,
+      ea: r.querySelector('.ease').value
+    };
+  });
+  tbody.innerHTML = '';
+  hmws.forEach((h, i) => {
+    const ex = existing[h] || {};
+    const tr = document.createElement('tr');
+    tr.dataset.lbl = h;
+    const short = h.length > 50 ? h.slice(0,50)+'…' : h;
+    tr.innerHTML = `
+      <td style="font-size:.82rem;max-width:220px">${short}</td>
+      <td><input type="number" class="imp" min="1" max="10" value="${ex.im||''}" placeholder="1-10"></td>
+      <td><input type="number" class="conf" min="1" max="10" value="${ex.co||''}" placeholder="1-10"></td>
+      <td><input type="number" class="ease" min="1" max="10" value="${ex.ea||''}" placeholder="1-10"></td>
+      <td class="ice-score">—</td>
+      <td class="ice-rank">—</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function calcICE() {
+  const rows = Array.from(document.querySelectorAll('#ice-rows tr'));
+  const scored = rows.map(r => {
+    const im = +r.querySelector('.imp').value;
+    const co = +r.querySelector('.conf').value;
+    const ea = +r.querySelector('.ease').value;
+    const score = (im && co && ea) ? ((im*co*ea)/100).toFixed(2) : null;
+    return { r, score, lbl: r.dataset.lbl };
+  }).filter(x => x.score !== null).sort((a,b) => b.score - a.score);
+
+  rows.forEach(r => { r.querySelector('.ice-score').textContent = '—'; r.querySelector('.ice-rank').textContent = '—'; });
+
+  scored.forEach((item, i) => {
+    item.r.querySelector('.ice-score').innerHTML = `<strong style="color:var(--pink)">${item.score}</strong>`;
+    const cls = ['rank-1','rank-2','rank-3'][i] || '';
+    item.r.querySelector('.ice-rank').innerHTML = cls ? `<span class="score-badge ${cls}">#${i+1}</span>` : `#${i+1}`;
+  });
+}
+
+function getTopICE() {
+  const rows = Array.from(document.querySelectorAll('#ice-rows tr'));
+  return rows.map(r => {
+    const im = +r.querySelector('.imp').value;
+    const co = +r.querySelector('.conf').value;
+    const ea = +r.querySelector('.ease').value;
+    const score = (im && co && ea) ? ((im*co*ea)/100).toFixed(2) : null;
+    return { lbl: r.dataset.lbl, score };
+  }).filter(x=>x.score!==null).sort((a,b)=>b.score-a.score).slice(0,3);
+}
+
+// Presentation
+function buildPresentation() {
+  const top = getTopICE();
+  const area = document.getElementById('presentation-area');
+  const colors = ['p1','p2','p3'];
+  const labels = ['🥇 1ª Prioridade','🥈 2ª Prioridade','🥉 3ª Prioridade'];
+  area.innerHTML = top.map((item, i) => `
+    <div class="present-card ${colors[i]}">
+      <div class="present-label" style="color:${['var(--orange)','var(--cyan)','var(--green)'][i]}">${labels[i]}</div>
+      <div class="present-val">${item.lbl}</div>
+      <div style="margin-top:10px;display:flex;align-items:center;gap:8px">
+        <span style="font-size:.75rem;color:var(--muted)">ICE Score:</span>
+        <span class="present-score" style="color:${['var(--orange)','var(--cyan)','var(--green)'][i]}">${item.score}</span>
+      </div>
+    </div>`).join('');
+
+  const grupo = document.getElementById('grupo').value || 'Grupo';
+  const problema = document.getElementById('problema').value || '(não preenchido)';
+  const just = document.getElementById('justificativa').value || '(não preenchido)';
+  const prox = document.getElementById('proximos').value || '(não preenchido)';
+
+  document.getElementById('summary-output').innerHTML = `
+    <div class="card" style="margin-top:24px;border-color:var(--green)">
+      <div class="card-title" style="color:var(--green)">📋 Resumo da Apresentação — ${grupo}</div>
+      <p style="font-size:.85rem;color:var(--muted);margin-bottom:8px"><strong style="color:var(--text)">Problema:</strong> ${problema}</p>
+      <p style="font-size:.85rem;color:var(--muted);margin-bottom:8px"><strong style="color:var(--text)">Justificativa:</strong> ${just}</p>
+      <p style="font-size:.85rem;color:var(--muted)"><strong style="color:var(--text)">Próximos passos:</strong> ${prox}</p>
+    </div>`;
+}
+
+// Navigation
+function goStep(n) {
+  if (n === 3) buildMatrixRows();
+  if (n === 4) buildICERows();
+  if (n === 5) buildPresentation();
+
+  document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(`panel-${n}`).classList.add('active');
+  document.querySelector(`.tab[data-step="${n}"]`).classList.add('active');
+  currentStep = n;
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+initHMW();
+</script>
+</body>
+</html>
